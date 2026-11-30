@@ -1,9 +1,11 @@
-// main.cpp -- driver for all backends.   usage: ./tsne_<backend> data/<graph> [L=7] [reps=1] [direct]
+// main.cpp -- driver for all backends.   usage: ./tsne_<backend> data/<graph> [L=7] [reps=1] [direct|cross]
 // Prints per-phase times as CSV lines ("CSV,..."), errors against the reference, and saves beta/Fattr/Frep/Z to out/.
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <random>
+#include <numeric>
 #include "tsne_core.h"
 extern "C" {
 #include "data.h"
@@ -21,6 +23,7 @@ int main(int argc, char** argv) {
   int L = argc > 2 ? atoi(argv[2]) : 7;
   int reps = argc > 3 ? atoi(argv[3]) : 1;
   bool direct = argc > 4 && !strcmp(argv[4], "direct");
+  bool cross  = argc > 4 && !strcmp(argv[4], "cross");   // BH vs direct on random subsets of Y0 (find the crossover n)
   std::string name = base; { size_t s = name.rfind('/'); if (s != std::string::npos) name = name.substr(s+1); }
 
   graph_t W; state_t S; ref_t R;
@@ -61,6 +64,23 @@ int main(int argc, char** argv) {
     printf("CSV_DIRECT,%s,%s,%d,%.6f\n", name.c_str(), PAR_NAME, par_threads(), t1-t0);
     printf("direct: Frep err vs ref %.3e | BH vs direct: Frep %.3e, Z %.3e\n",
            relmax(Fd.data(), R.Frep, 2*(size_t)n), relmax(Fr.data(), Fd.data(), 2*(size_t)n), std::fabs(Z-Zd)/Zd);
+  }
+
+  if (cross) {
+    std::vector<int> idx(n); std::iota(idx.begin(), idx.end(), 0);
+    std::mt19937 rng(1); std::shuffle(idx.begin(), idx.end(), rng);
+    for (int ns = n; ns >= 64; ns /= 2) {
+      std::vector<double> Ysub(2*(size_t)ns), F1(2*(size_t)ns);
+      for (int i = 0; i < ns; i++) { Ysub[2*i] = S.Y0[2*idx[i]]; Ysub[2*i+1] = S.Y0[2*idx[i]+1]; }
+      int Ls = std::max(1, (int)std::lround(std::log((double)ns/8.0)/std::log(4.0)));   // ~8 points per leaf
+      int r = ns > 8000 ? 1 : 5;
+      double tb = 1e300, td = 1e300;
+      for (int k = 0; k < r; k++) {
+        Tree T; double a = wtime(); build_tree(Ysub.data(), ns, Ls, T); repulsion(T, ns, theta, F1.data()); tb = std::min(tb, wtime()-a);
+        a = wtime(); repulsion_direct(Ysub.data(), ns, F1.data()); td = std::min(td, wtime()-a);
+      }
+      printf("CSV_CROSS,%s,%s,%d,%d,%d,%.6f,%.6f\n", name.c_str(), PAR_NAME, par_threads(), ns, Ls, tb, td);
+    }
   }
 
   { // save results (binary: int64 n, double Z, then beta[n], Fattr[2n], Frep[2n] normalized by Z)
