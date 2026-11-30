@@ -1,2 +1,5 @@
-starter/readdata
 *.o
+tsne_seq
+tsne_omp
+tsne_pth
+tsne_cilk
