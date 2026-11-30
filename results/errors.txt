@@ -1,0 +1,10 @@
+k49_norm_10NN: n=38547 nnz=618158 u=10 theta=0.5 | backend=seq threads=1 L=6
+beta  max abs diff: 1.221e-04 | Fattr rel max err: 1.288e-05 | Frep rel max err: 8.863e-03 | Z rel err: 5.075e-03
+com-Amazon: n=334863 nnz=1851744 u=10 theta=0.5 | backend=seq threads=1 L=8
+beta  max abs diff: 0.000e+00 | Fattr rel max err: 1.935e-15 | Frep rel max err: 8.130e-03 | Z rel err: 4.846e-03
+k49_norm_10NN: n=38547 nnz=618158 u=10 theta=0.5 | backend=seq threads=1 L=6
+beta  max abs diff: 1.221e-04 | Fattr rel max err: 1.288e-05 | Frep rel max err: 8.863e-03 | Z rel err: 5.075e-03
+com-Amazon: n=334863 nnz=1851744 u=10 theta=0.5 | backend=seq threads=1 L=8
+beta  max abs diff: 0.000e+00 | Fattr rel max err: 1.935e-15 | Frep rel max err: 8.130e-03 | Z rel err: 4.846e-03
+coPapersDBLP: n=540486 nnz=30491458 u=10 theta=0.5 | backend=seq threads=1 L=8
+beta  max abs diff: 0.000e+00 | Fattr rel max err: 3.923e-15 | Frep rel max err: 5.583e-03 | Z rel err: 3.628e-03
